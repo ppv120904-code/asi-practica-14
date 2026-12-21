@@ -1,0 +1,17 @@
+# Archivos locales y de pruebas
+.DS_Store
+Thumbs.db
+*.swp
+*~
+*.tmp
+*.log
+.vscode/
+.idea/
+.revision/
+node_modules/
+
+# Documentación y entregas fuera de la web pública
+*.pdf
+*.zip
+*.docx
+*.odt

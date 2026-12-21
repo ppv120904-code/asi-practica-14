@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07141C">
+  <meta name="description" content="Práctica 14 de ASI. Comparamos dos cuantizaciones de Gemma 4 E2B en un Apple M4 con LM Studio. Resultados y análisis del grupo 1 de 2.º DAM.">
+  <title>Tu laboratorio de IA local · ASI 14</title>
+  <link rel="icon" href="./assets/icons/lab.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/charts.js"></script>
+  <script defer src="./js/main.js"></script>
+  <script defer src="./js/sphere.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inicio">Saltar al contenido</a>
+  <aside id="sidebar" aria-label="Panel del laboratorio">
+    <div class="brand-row">
+      <a class="brand" href="#inicio"><img src="./assets/icons/lab.svg" width="36" height="40" alt="">
+        <span>AI RESEARCH <b>LAB</b></span>
+      </a>
+      <button class="icon-btn mobile" id="close-nav" aria-label="Cerrar menú" data-icon="close"></button>
+    </div>
+    <nav aria-label="Apartados de la práctica">
+      <p class="eyebrow">Navegación</p>
+      <a href="#inicio" aria-current="location"><i data-icon="home"></i>Inicio</a>
+      <a href="#hardware"><i data-icon="cpu"></i><span>01</span>Hardware</a>
+      <a href="#carga"><i data-icon="layers"></i><span>02</span>Carga de modelos</a>
+      <a href="#benchmark"><i data-icon="chart"></i><span>03</span>Benchmark</a>
+      <a href="#muestreo"><i data-icon="sliders"></i><span>04</span>Muestreo</a>
+      <a href="#documentos"><i data-icon="file"></i><span>05</span>Documentos</a>
+      <a href="#presets"><i data-icon="terminal"></i><span>06</span>Presets</a>
+      <a href="#experimento"><i data-icon="flask"></i><span>07</span>Experimento</a>
+      <a href="#analisis"><i data-icon="clipboard"></i><span>08</span>Análisis final</a>
+    </nav>
+    <div class="sidebar-end">
+      <div class="reading">
+        <label for="progress">Progreso de lectura <span id="percent">0 %</span></label>
+        <progress id="progress" max="100" value="0"></progress>
+      </div>
+      <div class="course">
+        <i data-icon="school"></i>
+        <div><strong>2.º DAM</strong><small>Grupo 01 · ASI</small></div>
+      </div>
+    </div>
+  </aside>
+  <div id="shade"></div>
+
+  <div class="page">
+    <header class="topbar">
+      <button id="toggle-nav" class="icon-btn" data-icon="panel" aria-controls="sidebar" aria-expanded="true" aria-label="Alternar navegación"></button>
+      <a class="mobile brand" href="#inicio"><img src="./assets/icons/lab.svg" alt="" width="26" height="30">AI RESEARCH <b>LAB</b></a>
+      <div class="crumb"><span>Práctica 14</span><i data-icon="chevron"></i><span id="location">Inicio</span></div>
+      <div class="references">
+        <a href="https://mosqueteroweb.github.io/IAconceptos/practicas/practica-14/" target="_blank" rel="noopener" aria-label="Abrir el enunciado oficial"><i data-icon="book"></i><span>Enunciado</span><i data-icon="external"></i></a>
+        <a href="https://github.com/ppv120904-code/asi-practica-14" target="_blank" rel="noopener" aria-label="Abrir el repositorio en GitHub"><i data-icon="github"></i><span>GitHub</span></a>
+      </div>
+    </header>
+
+    <main>
+      <noscript>Activa JavaScript para consultar las mediciones, los cuentos y las gráficas de esta práctica.</noscript>
+      <section id="inicio" aria-labelledby="title">
+        <div class="wrap">
+          <div class="hero">
+            <div class="intro">
+              <p class="kicker">ASI · PRÁCTICA 14 · GRUPO 01</p>
+              <h1 id="title">Tu laboratorio<br>de <span>IA local</span></h1>
+              <p class="subtitle">Experimentación, rendimiento y comportamiento de modelos de lenguaje ejecutados localmente.</p>
+              <a class="primary" href="#hardware">Explorar experimentos <i data-icon="down"></i></a>
+            </div>
+            <div class="sphere" aria-hidden="true">
+              <canvas id="network" width="1200" height="1100"></canvas>
+              <svg class="guides" viewBox="0 0 600 550" fill="none">
+                <g class="mint"><path d="M398 146 454 90H562"/><circle cx="398" cy="146" r="4"/></g>
+                <g class="violet"><path d="M226 410 171 465H63"/><circle cx="226" cy="410" r="4"/></g>
+              </svg>
+              <span class="pin mint">Q4_K_M</span><span class="pin violet">Q8_0</span>
+            </div>
+          </div>
+          <div class="metrics panel">
+            <div><i data-icon="box"></i><span><b data-stat="models"></b></span><p>Modelos analizados</p></div>
+            <div><i data-icon="memory"></i><span><b data-stat="ram"></b> GB</span><p>Memoria unificada</p></div>
+            <div><i data-icon="activity"></i><span><b data-stat="runs"></b></span><p>Ejecuciones benchmark</p></div>
+            <div><i data-icon="gauge"></i><span><b data-stat="speed4"></b> tok/s</span><p>Velocidad media Q4</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap chapter" id="hardware" aria-labelledby="hw-title">
+        <div class="heading"><span>01</span><h2 id="hw-title">Hardware</h2></div>
+        <p class="lead">Trabajamos en un Mac con Apple Silicon. Estos son los recursos que reconoce LM Studio.</p>
+        <div class="hardware-grid">
+          <article class="chip panel">
+            <p class="eyebrow">Apple Silicon</p>
+            <div class="processor" aria-hidden="true"><span>M4</span></div>
+            <h3>Apple M4</h3>
+            <p class="mono">Arquitectura ARM64<br>Extensión AdvSIMD</p>
+          </article>
+          <article class="panel specs">
+            <h3><i data-icon="memory"></i>Memoria unificada</h3>
+            <div class="measure"><span>RAM física</span><b><span data-stat="ram"></span> GB</b></div>
+            <div class="track"><div style="width:100%"></div></div>
+            <div class="measure"><span>VRAM según LM Studio</span><b><span data-stat="vram"></span> GB</b></div>
+            <div class="track"><div id="vram"></div></div>
+            <div class="spec-pair">
+              <div>Aceleración GPU<strong>Metal</strong></div>
+              <div>Guardrails<strong>Balanced</strong></div>
+            </div>
+          </article>
+          <a class="capture panel" id="hardware-image" href="./assets/images/1-hardware.png">
+            <img src="./assets/images/1-hardware.png" alt="Panel Hardware de LM Studio con Apple M4, Metal, RAM, VRAM y protección Balanced" width="602" height="460" loading="lazy">
+            <span>Captura de hardware <i data-icon="expand"></i></span>
+          </a>
+        </div>
+        <p class="note"><i data-icon="info"></i><span>La CPU coordina la ejecución y procesa parte del modelo. La GPU acelera muchos cálculos en paralelo. Ambas comparten la memoria que guarda los pesos y el contexto. Los <b><span data-stat="vram"></span> GB</b> que LM Studio indica para la GPU forman parte de los <b><span data-stat="ram"></span> GB</b> del equipo, por lo que no se suman.</span></p>
+      </section>
+
+      <section class="wrap chapter" id="carga" aria-labelledby="load-title">
+        <div class="heading"><span>02</span><h2 id="load-title">Carga de modelos</h2></div>
+        <p class="lead">Gemma 4 E2B en formato GGUF. Comparamos dos cuantizaciones con el mismo contexto.</p>
+        <div class="panel pad">
+          <div class="row">
+            <h3>Memoria estimada</h3>
+            <div id="contexts" class="switch" role="group" aria-label="Longitud de contexto en tokens"></div>
+          </div>
+          <div id="load-chart" aria-live="polite"></div>
+          <p class="annotation">Estimaciones previas a la carga en LM Studio. La memoria de GPU está incluida en el total. El consumo real puede variar.</p>
+        </div>
+        <div class="split concepts">
+          <article><h3>¿Qué cambia al cuantizar?</h3>
+            <p>La cuantización reduce los bits que se usan para guardar los pesos del modelo. <b class="mint">Q4_K_M</b> usa principalmente 4 bits y reserva más precisión para algunos pesos. <b class="violet">Q8_0</b> usa 8 bits, conserva más detalle numérico y suele ocupar más memoria.</p>
+          </article>
+          <article><h3>¿Por qué influye el contexto?</h3>
+            <p>El contexto limita cuántos tokens puede manejar el modelo entre mensaje, historial y respuesta. La caché KV guarda claves y valores de tokens anteriores para reutilizar cálculos. Al ampliar la ventana se puede reservar más espacio para esa caché.</p>
+          </article>
+        </div>
+        <h3 class="subheading">Las cuatro configuraciones</h3>
+        <p class="table-hint">Desliza la tabla para ver todas las columnas.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Estimaciones de carga y capas asignadas a la GPU">
+          <table>
+            <thead><tr><th>Modelo</th><th>Contexto</th><th>GPU estimada</th><th>Total estimado</th><th>GPU Offload</th></tr></thead>
+            <tbody id="load-table"></tbody>
+          </table>
+        </div>
+        <p class="note warning"><i data-icon="alert"></i><span>Asignamos <b data-stat="layers4"></b> capas a la GPU con Q4 y <b data-stat="layers8"></b> con Q8. Como también cambia este ajuste, no podemos atribuir toda la diferencia a la cuantización.</span></p>
+        <details>
+          <summary>Ajustes comunes de carga</summary>
+          <p>En las cuatro capturas se ven 7 hilos de CPU, un lote de evaluación de 2048 tokens y un lote físico de 512. Hay un máximo de 4 predicciones simultáneas, caché KV unificada activada y 32 puntos de control del contexto.</p>
+        </details>
+        <div id="load-images" class="gallery"></div>
+      </section>
+
+      <section class="wrap chapter" id="benchmark" aria-labelledby="bench-title">
+        <div class="heading"><span>03</span><h2 id="bench-title">Benchmark</h2></div>
+        <p class="lead">Cinco preguntas, tres repeticiones por pregunta y dos modelos. Las <b data-stat="runs"></b> ejecuciones aportan <b data-stat="measures"></b> mediciones de velocidad y latencia.</p>
+        <p class="annotation">El protocolo pide temperatura 0 para el benchmark y Think desactivado durante la práctica. Estos ajustes no se ven en las capturas disponibles.</p>
+        <div id="averages" class="split"></div>
+        <div class="row bench-header">
+          <h3>Medias por pregunta</h3>
+          <div class="legend"><span class="mint">Q4_K_M</span><span class="violet">Q8_0</span></div>
+        </div>
+        <div class="split">
+          <figure class="panel plot">
+            <figcaption>Velocidad de generación <span>tok/s</span></figcaption>
+            <div id="speed"></div>
+          </figure>
+          <figure class="panel plot">
+            <figcaption>Tiempo hasta el primer token <span>s</span></figcaption>
+            <div id="latency"></div>
+          </figure>
+        </div>
+        <p class="annotation">Selecciona una pregunta en la gráfica para consultar sus dos medias. La velocidad mide cuántos tokens se generan por segundo. La latencia mide cuánto esperamos hasta que aparece el primero.</p>
+        <p class="table-hint">Desliza la tabla para ver todas las columnas.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Medias de tres ejecuciones por pregunta">
+          <table>
+            <thead>
+              <tr><th rowspan="2">Pregunta</th><th colspan="2" class="mint">Q4_K_M</th><th colspan="2" class="violet">Q8_0</th></tr>
+              <tr><th>1.er token (s)</th><th>tok/s</th><th>1.er token (s)</th><th>tok/s</th></tr>
+            </thead>
+            <tbody id="means"></tbody>
+            <tfoot id="overall"></tfoot>
+          </table>
+        </div>
+        <details id="raw">
+          <summary>Ver las <span data-stat="runs"></span> ejecuciones originales</summary>
+          <label for="filter">Filtrar por pregunta</label> <select id="filter"><option value="all">Todas</option></select>
+          <p class="table-hint">Desliza la tabla para ver todas las columnas.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Mediciones individuales de ambos modelos">
+            <table>
+              <thead><tr><th>Pregunta</th><th>Repetición</th><th>Modelo</th><th>1.er token (s)</th><th>tok/s</th></tr></thead>
+              <tbody id="runs"></tbody>
+            </table>
+          </div>
+        </details>
+        <p class="note"><i data-icon="activity"></i><span>Tomando Q8 como referencia, Q4 genera <b><span data-stat="speedGain"></span> tok/s más</b> (<span data-stat="speedPercent"></span> %) y reduce la espera inicial apenas <b><span data-stat="saved"></span> ms</b> (<span data-stat="timePercent"></span> %). La velocidad media baja de la primera a la última pregunta en ambas versiones. Estas pruebas no permiten aislar la causa ni determinar cuál responde mejor.</span></p>
+      </section>
+
+      <section class="wrap chapter" id="muestreo" aria-labelledby="sample-title">
+        <div class="heading"><span>04</span><h2 id="sample-title">Muestreo</h2></div>
+        <p class="lead">El principio de un cuento sobre un paraguas roto. Cuatro resultados registrados para el primer modelo del grupo, <b class="mint">Q4_K_M</b>.</p>
+        <div class="panel reader">
+          <div class="row">
+            <h3><i data-icon="umbrella"></i>El paraguas roto</h3>
+            <button type="button" class="secondary" id="compare" aria-pressed="false"><i data-icon="columns"></i>Comparar cuentos</button>
+          </div>
+          <div id="highlight-options" hidden>
+            <label><input id="highlight" type="checkbox" aria-describedby="highlight-help"> Resaltar cambios</label>
+            <p id="highlight-help">Se marca el fragmento comprendido entre la primera y la última palabra distintas.</p>
+          </div>
+          <div id="stories">
+            <article>
+              <label for="story-a">Configuración</label>
+              <select id="story-a"></select>
+              <div id="result-a" aria-live="polite"></div>
+            </article>
+            <article hidden>
+              <label for="story-b">Comparar con</label>
+              <select id="story-b"></select>
+              <div id="result-b" aria-live="polite"></div>
+            </article>
+          </div>
+        </div>
+        <div class="split concepts">
+          <article><h3>Temperatura</h3>
+            <p>Una temperatura baja concentra la probabilidad en menos opciones y suele dar un texto más predecible. Al subirla, los tokens menos probables ganan peso y aumenta la variedad posible.</p>
+          </article>
+          <article><h3>Top K</h3>
+            <p>Limita la elección a los K tokens más probables en cada paso. Con K = 1 solo queda el primero, aunque la temperatura sea 1. No conocemos el ajuste de Top K de las tres primeras pruebas.</p>
+          </article>
+        </div>
+        <p class="note"><i data-icon="book"></i><span>En los cuatro textos se repiten el escudo invisible y la promesa rota. Con temperatura 1,6 el cuento termina antes. Entre las pruebas 2 y 4 apenas cambia «entendí» por «comprendí». En esta muestra no vemos una mejora creativa clara al subir la temperatura.</span></p>
+      </section>
+
+      <section class="wrap chapter" id="documentos" aria-labelledby="doc-title">
+        <div class="heading"><span>05</span><h2 id="doc-title">Documentos</h2></div>
+        <p class="lead">Contrastamos las respuestas del primer modelo con el reglamento ficticio del Planetario Municipal de Valdemora del Río.</p>
+        <div class="row doc-header">
+          <p class="annotation">Resumen del registro de clase · Sin captura del chat</p>
+          <a class="link" href="https://mosqueteroweb.github.io/IAconceptos/practicas/practica-14/#material-el-reglamento-del-planetario" target="_blank" rel="noopener">Consultar reglamento <i data-icon="external"></i></a>
+        </div>
+        <div id="questions"></div>
+        <div class="mistake">
+          <div><p class="eyebrow">Pregunta C · Error de razonamiento</p>
+            <h3>¿Cuántos turnos caben?</h3>
+            <p>Dos horas son 120 minutos. Con el cielo despejado y sin pausas, podemos calcular el máximo aunque no sepamos la asistencia real.</p>
+          </div>
+          <div class="equation">120 min ÷ 3 min<strong>40 turnos</strong></div>
+        </div>
+        <p class="note warning"><i data-icon="alert"></i><span>La pregunta D se conserva tal como se formuló. Su respuesta aparece en el artículo 7. La cuarta pregunta debía tratar sobre información ausente del reglamento. Esa prueba queda sin documentar.</span></p>
+      </section>
+
+      <section class="wrap chapter" id="presets" aria-labelledby="preset-title">
+        <div class="heading"><span>06</span><h2 id="preset-title">Presets</h2></div>
+        <p class="lead">Un preset guarda ajustes e instrucciones para reutilizarlos en otras conversaciones. El nuestro está pensado para programar webs de restaurantes.</p>
+        <div class="preset-layout">
+          <div>
+            <article class="panel editor">
+              <div class="row">
+                <h3><i data-icon="terminal"></i>Programador</h3>
+                <button class="secondary" id="copy"><i data-icon="copy"></i><span>Copiar</span></button>
+              </div>
+              <div class="pad">
+                <p class="eyebrow">System Prompt</p>
+                <pre><code id="prompt"></code></pre>
+                <span id="copy-status" role="status"></span>
+              </div>
+            </article>
+            <p>El <b>System Prompt</b> es la instrucción que orienta al modelo durante toda la conversación. Aquí le pide que asuma el papel de un programador y responda con código HTML, CSS o JavaScript. No garantiza que siempre siga esas reglas.</p>
+            <p class="annotation">Conservamos la redacción original. La captura muestra cambios sin guardar y no tenemos una respuesta de prueba del preset.</p>
+          </div>
+          <a class="panel capture" href="./assets/images/6-Presets.png">
+            <img src="./assets/images/6-Presets.png" alt="Panel Model Parameters con el preset Programador y su instrucción de sistema" loading="lazy" width="274" height="425">
+            <span>Preset original <i data-icon="expand"></i></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="wrap chapter" id="experimento" aria-labelledby="exp-title">
+        <div class="heading"><span>07</span><h2 id="exp-title">Experimento del grupo 1</h2></div>
+        <p class="lead">¿Cuántos tokens por segundo perdemos al asignar a la GPU la mitad de las capas de Gemma 4 E2B Q4_K_M?</p>
+        <div class="experiment panel">
+          <figure class="scheme">
+            <div class="flow" aria-hidden="true">
+              <span><i data-icon="cpu"></i>CPU</span>
+              <i data-icon="arrows"></i>
+              <span><i data-icon="grid"></i>GPU</span>
+            </div>
+            <figcaption>Esquema conceptual del reparto de capas</figcaption>
+          </figure>
+          <div class="pad">
+            <h3>Velocidad de generación</h3>
+            <div id="gpu-chart"></div>
+            <p class="reduction">Pérdida <b><span data-stat="gpuLoss"></span> tok/s</b> <span>−<span data-stat="gpuPercent"></span> %</span></p>
+          </div>
+        </div>
+        <p>El ajuste <b>GPU Offload</b> indica cuántas capas calcula la GPU. La CPU se encarga del resto. Al dejar en la GPU solo la mitad de las capas, la velocidad se redujo un <b><span data-stat="gpuPercent"></span> %</b> respecto a la configuración normal. Este resultado corresponde al modelo y al equipo probados.</p>
+        <p class="annotation">Prueba independiente del benchmark. No se dispone de una captura de este ensayo ni del número exacto de capas en cada configuración.</p>
+      </section>
+
+      <section class="wrap chapter" id="analisis" aria-labelledby="end-title">
+        <div class="heading"><span>08</span><h2 id="end-title">Análisis final</h2></div>
+        <div class="report">
+          <article id="conclusion">
+            <p>Para preparar apuntes y resumir textos en el Apple M4 de clase, elegiría <b>Gemma 4 E2B Q4_K_M</b>. Frente a Gemma 4 E2B Q8_0, LM Studio estimó <span data-stat="gap"></span> GB menos de memoria en los dos contextos. Eso me deja más margen para tener abierto el entorno de desarrollo.</p>
+            <p>En el grupo medimos <span data-stat="speed4"></span> tok/s de media con Q4 y <span data-stat="speed8"></span> con Q8. La espera hasta el primer token fue muy parecida, de <span data-stat="time4"></span> s y <span data-stat="time8"></span> s, respectivamente. Notaría la ventaja de Q4 sobre todo al leer respuestas largas.</p>
+            <p>También influye cómo repartimos el trabajo. En la prueba aparte con Q4 perdimos un <span data-stat="gpuPercent"></span> % de velocidad al dejar la mitad de las capas en la GPU. Las configuraciones de carga diferían entre modelos y el benchmark no midió la calidad de las respuestas.</p>
+            <p>Los cuentos se parecían incluso al cambiar la temperatura. En el planetario, el modelo encontró el horario y la duración de cada turno, pero no calculó cuántos cabían. Por eso comprobaría las cifras de mis apuntes con la fuente original.</p>
+          </article>
+          <div class="choice panel">
+            <p class="eyebrow"><i data-icon="check"></i>Mi elección</p>
+            <h3>Gemma 4 E2B <span>Q4_K_M</span></h3>
+            <p><b>+<span data-stat="speedPercent"></span> %</b> de velocidad media</p>
+            <p><b>−<span data-stat="gap"></span> GB</b> de memoria estimada</p>
+            <small>Comparación con Q8_0 en este equipo</small>
+          </div>
+        </div>
+        <div class="credits">
+          <h3>Uso de IA y fuentes</h3>
+          <p>He usado Codex de OpenAI como ayuda para desarrollar la web, calcular las estadísticas y redactar el análisis a partir de los datos del grupo. Al contrastar el borrador con el enunciado se precisó el objeto del cuento y se aclaró que la pregunta D sí tiene respuesta en el reglamento. Las mediciones proceden de las pruebas de clase con LM Studio.</p>
+          <p>Material de MosqueteroWeb · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>. Las preguntas del benchmark se reproducen del enunciado. Las explicaciones se basan en los módulos de <a href="https://mosqueteroweb.github.io/IAconceptos/09-hardware/">hardware</a>, <a href="https://mosqueteroweb.github.io/IAconceptos/12-inferencia/">inferencia</a>, <a href="https://mosqueteroweb.github.io/IAconceptos/14-ia-local/">IA local</a> y <a href="https://mosqueteroweb.github.io/IAconceptos/19-cuantizacion/">cuantización</a>.</p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="row">
+          <a class="brand" href="#inicio"><img src="./assets/icons/lab.svg" width="29" height="32" alt=""><span>AI RESEARCH <b>LAB</b></span></a>
+          <a href="#inicio" class="secondary">Volver al inicio <i data-icon="up"></i></a>
+        </div>
+        <p>2.º Desarrollo de Aplicaciones Multiplataforma · Ampliación de Sistemas Informáticos<br>Práctica 14 · Grupo 1 · Informe individual · Experimentos con LM Studio</p>
+        <div class="footer-links">
+          <a href="https://mosqueteroweb.github.io/IAconceptos/practicas/practica-14/">Enunciado oficial <i data-icon="external"></i></a>
+          <a href="https://github.com/ppv120904-code/asi-practica-14">Repositorio en GitHub <i data-icon="external"></i></a>
+        </div>
+      </div>
+    </footer>
+  </div>
+  <dialog id="lightbox" aria-labelledby="image-title">
+    <div class="row">
+      <h2 id="image-title">Captura original</h2>
+      <button id="close-image" class="icon-btn" data-icon="close" aria-label="Cerrar captura" autofocus></button>
+    </div>
+    <div class="image-scroll"><img id="original" alt=""></div>
+    <button class="secondary" id="zoom" aria-pressed="false">Ampliar</button>
+  </dialog>
+</body>
+</html>
